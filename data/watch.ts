@@ -19,7 +19,7 @@ const DEVS = "US software developers who pick or influence the tools their team 
 
 /** Real topics to try. Live numbers, free, no key. */
 export const REAL_WATCHES: { label: string; watch: Watch }[] = [
-  { label: "Rattle", watch: { topic: "Rattle, Anthropic's programming language", audience: DEVS, hn: "rattle", news: "\"anthropic rattle\"", days: 21 } },
-  { label: "SQLite", watch: { topic: "SQLite, the embedded database", audience: DEVS, github: "sqlite/sqlite", hn: "sqlite", wikipedia: "SQLite", days: 21 } },
-  { label: "PostgreSQL", watch: { topic: "PostgreSQL, the open-source database", audience: DEVS, github: "postgres/postgres", hn: "postgres", wikipedia: "PostgreSQL", days: 21 } },
+  { label: "Rattle", watch: { topic: "Rattle, Anthropic's programming language", audience: DEVS, hn: "rattle", days: 21 } },
+  { label: "SQLite", watch: { topic: "SQLite, the embedded database", audience: DEVS, hn: "sqlite", wikipedia: "SQLite", days: 21 } },
+  { label: "PostgreSQL", watch: { topic: "PostgreSQL, the open-source database", audience: DEVS, hn: "postgres", wikipedia: "PostgreSQL", days: 21 } },
 ];

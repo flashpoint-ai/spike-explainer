@@ -11,7 +11,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakart
 
 export const metadata: Metadata = {
   title: "Spike Explainer: charts show the what, people tell you why",
-  description: "Watch GitHub stars, Hacker News, news coverage and Wikipedia for spikes, then ask real people why through the Flashpoint MCP.",
+  description: "Watch Hacker News, news coverage, Wikipedia and your own GitHub stars for spikes, then ask real people why through the Flashpoint MCP.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

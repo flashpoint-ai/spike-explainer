@@ -20,10 +20,10 @@ const STEPS: { id: ExplainStep; title: string; button: string; tool: string; hel
 ];
 
 const SOURCES: { key: keyof Watch; label: string; placeholder: string }[] = [
-  { key: "github", label: "GitHub repo", placeholder: "owner/repo" },
   { key: "hn", label: "Hacker News words", placeholder: "next.js" },
   { key: "news", label: "News words (GDELT)", placeholder: "\"exact phrase\"" },
   { key: "wikipedia", label: "Wikipedia article", placeholder: "PostgreSQL" },
+  { key: "github", label: "Your GitHub repo", placeholder: "needs GITHUB_TOKEN" },
 ];
 
 function summarize(text: string): string {
@@ -248,9 +248,12 @@ export default function Home() {
           </div>
           {report.errors.map((e) => (
             <p className="hint" key={e.source}>
-              {e.source}: {e.error}
+              {SOURCES.find((s) => s.key === e.source)?.label ?? e.source}: {e.error}
             </p>
           ))}
+          {report.live && report.series.length > 0 && !explanation && (
+            <p className="hint star">Useful? <a href="https://github.com/flashpoint-ai/spike-explainer">Star it on GitHub</a> to find it later.</p>
+          )}
         </section>
       )}
 
@@ -310,7 +313,7 @@ npm run watch -- --topic "Bun" --hn "bun" --wikipedia "Bun (software)" --explain
 
       <section className="card closing">
         <footer>
-          Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Data from the public GitHub, Hacker News (Algolia), GDELT and Wikimedia APIs. The Driftwood demo uses
+          Built on the <a href="https://docs.flashpoint.ai">Flashpoint MCP</a>. Data from Hacker News (Algolia), GDELT, Wikimedia and GitHub. The Driftwood demo uses
           made-up numbers and answers and spends nothing. Live mode never confirms a quote or recruits real people for you.
           <Credits repo="spike-explainer" />
         </footer>

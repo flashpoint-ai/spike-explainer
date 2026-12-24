@@ -1,5 +1,7 @@
 // New GitHub stars per day, from the stargazers list with timestamps.
-// Free. 60 calls an hour without a token; set GITHUB_TOKEN for 5,000.
+// GitHub shows star dates only to a repo's admins and collaborators, so this works for
+// your own repos, with a free GITHUB_TOKEN.
+// https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/
 import { emptyDays, getJson, toPoints, type FetchOpts, type Series } from "./types";
 
 const MAX_PAGES = 10; // 1,000 most recent stars is plenty to see a spike
@@ -7,7 +9,9 @@ const MAX_PAGES = 10; // 1,000 most recent stars is plenty to see a spike
 export async function fetchGithub(repo: string, opts: FetchOpts): Promise<Series> {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error(`GitHub repo should look like owner/name, got "${repo}".`);
   const token = process.env.GITHUB_TOKEN?.trim();
-  const auth: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
+  if (!token) throw new Error(`GitHub shows star dates only to a repo's admins and collaborators. For your own repo, add GITHUB_TOKEN to .env.local.`);
+  const auth: Record<string, string> = { authorization: `Bearer ${token}` };
+  const noAccess = `This GITHUB_TOKEN can't see star dates for ${repo}. Use a token from one of its admins or collaborators.`;
   const info = (await getJson(`https://api.github.com/repos/${repo}`, opts, auth)) as { stargazers_count?: number };
   const total = Number(info.stargazers_count ?? 0);
   if (total > 40_000) {
@@ -26,7 +30,11 @@ export async function fetchGithub(repo: string, opts: FetchOpts): Promise<Series
     const stars = (await getJson(`https://api.github.com/repos/${repo}/stargazers?per_page=100&page=${page}`, opts, {
       ...auth,
       accept: "application/vnd.github.star+json",
+    }).catch((e: Error) => {
+      throw /HTTP (401|403|404)/.test(e.message) ? new Error(noAccess) : e;
     })) as { starred_at?: string }[];
+    // Without access GitHub can also answer with an empty list. That isn't "no new stars".
+    if (!n && total > 0 && !stars.length) throw new Error(noAccess);
     let older = false;
     for (const s of stars) {
       const d = s.starred_at?.slice(0, 10);

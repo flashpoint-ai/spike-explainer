@@ -2,6 +2,8 @@
 
 **See when interest in something jumps, then find out why from people who noticed.**
 
+![Click Rattle, see its Hacker News stories jump, then get a survey that asks people why](docs/demo.gif)
+
 **[Try the live demo](https://spike-explainer.vercel.app)** (made-up data to start, live data for any real topic, no keys, no spend)
 
 ## The problem
@@ -14,7 +16,7 @@ You see the jump the next morning, and you know what brought people in, what the
 
 ## How Spike Explainer gets you there
 
-1. **Watch a topic for free.** GitHub stars, Hacker News, worldwide news and Wikipedia views, side by side. No key.
+1. **Watch a topic for free.** Hacker News, worldwide news and Wikipedia views, side by side, with no key. Stars on your own GitHub repo too, with a free token.
 2. **Catch the spike.** Plain math compares yesterday with a normal day, so the same numbers always give the same answer.
 3. **Ask people why.** It turns the spike into a short survey: did you see it, where, what made you look, will you still care in 3 months. You approve the price before any real person is asked.
 
@@ -56,6 +58,7 @@ Try it: `npm run watch -- --topic "Rattle" --hn rattle`
 | | What you get | What you need |
 | --- | --- | --- |
 | **Now** | Live spike checks for any topic, a survey ready to run when there's a spike, and a demo with made-up answers | Nothing. No key at all |
+| **Add a free GitHub token** | Daily stars on repos you run | A [read-only token](https://github.com/settings/personal-access-tokens/new) |
 | **Ask people** | Why it spiked, who noticed, and whether it will last | A [Flashpoint](https://docs.flashpoint.ai) wallet with a little USDC, and `FLASHPOINT_MODE=live`. About 1.60 USDC a spike. Real people cost extra, at a price you approve first |
 
 ### Run it on your computer
@@ -67,9 +70,19 @@ git clone https://github.com/flashpoint-ai/spike-explainer.git
 cd spike-explainer
 npm install
 npm run dev       # the web app at http://localhost:3000
-npm run watch -- --topic "SQLite" --github sqlite/sqlite --hn sqlite --wikipedia SQLite
+npm run watch -- --topic "SQLite" --hn sqlite --wikipedia SQLite
 npm test          # spike math, source parsers and the Flashpoint flow, no network, no spend
 ```
+
+### Where to put your keys
+
+You don't need one to start. To add one:
+
+1. Copy `.env.example` to `.env.local`.
+2. For daily stars on your own repo, paste a GitHub token after `GITHUB_TOKEN=`.
+3. Restart `npm run dev`, and put your repo in **Your GitHub repo**.
+
+`.env.local` stays on your computer. Git ignores it.
 
 ### Ask real people
 
@@ -99,10 +112,10 @@ The spike check is free and returns JSON, so an agent can check every morning an
 
 ```bash
 # Free: is anything spiking?
-curl "https://your-app.vercel.app/api/spikes?topic=SQLite&github=sqlite/sqlite&hn=sqlite&wikipedia=SQLite"
+curl "https://your-app.vercel.app/api/spikes?topic=SQLite&hn=sqlite&wikipedia=SQLite"
 
 # From the terminal, with a survey prompt when there's a spike
-npm run watch -- --topic "SQLite" --github sqlite/sqlite --hn sqlite --wikipedia SQLite --explain --json
+npm run watch -- --topic "SQLite" --hn sqlite --wikipedia SQLite --explain --json
 ```
 
 `npm run watch` saves the full report to `spike-report.json`. Run it on a schedule (cron, a GitHub Action, Vercel Cron) to watch a topic every day.
@@ -111,7 +124,7 @@ npm run watch -- --topic "SQLite" --github sqlite/sqlite --hn sqlite --wikipedia
 
 | Source | What it counts per day | Key needed | Limits |
 | --- | --- | --- | --- |
-| GitHub | New stars on a repo | No (optional `GITHUB_TOKEN`) | 60 calls an hour without a token. Repos over 40,000 stars can't be counted by day. |
+| GitHub | New stars on your own repo | `GITHUB_TOKEN` | GitHub [shows star dates only to admins and collaborators](https://github.blog/changelog/2026-06-30-upcoming-access-restrictions-to-public-api-endpoints-and-ui-views/). Repos over 40,000 stars can't be counted by day. |
 | Hacker News | Stories with your words in the title | No | Generous ([HN Search API](https://hn.algolia.com/api)) |
 | News (GDELT) | Worldwide news articles that match your words | No | One call every 5 seconds. Busy times can return "rate limited". |
 | Wikipedia | Views of an English article, people only | No | Send a User-Agent that names your app (`SOURCE_USER_AGENT`) |
@@ -137,7 +150,7 @@ None are needed. See `.env.example` for the full list.
 
 | Variable | What it does |
 | --- | --- |
-| `GITHUB_TOKEN` | Optional. Raises GitHub's limit to 5,000 calls an hour. |
+| `GITHUB_TOKEN` | Optional. Daily stars on repos you're an admin or collaborator of. |
 | `SOURCE_USER_AGENT` | Optional. Names your app to Wikimedia and GDELT. |
 | `SPIKE_THRESHOLD` | How many times a normal day counts as a spike. Default 3. |
 | `FLASHPOINT_MODE` | `mock` (default) or `live` |
@@ -180,8 +193,9 @@ scripts/self-test.ts     npm test
 ## Known gaps
 
 - The Flashpoint steps haven't had a live run in this app yet. The `panel` arguments match the ones that worked in [Desk to Field](https://github.com/flashpoint-ai/desk-to-field).
+- GitHub stars are tested with recorded answers, not a real token yet.
 - Spikes are checked on whole days (UTC). A spike that starts this morning shows up tomorrow.
-- The free sources limit shared servers, so a deployed copy can get "rate limited" where your own computer doesn't. The app says which source didn't answer and shows the rest. `GITHUB_TOKEN` fixes this for GitHub.
+- The free sources limit shared servers, so a deployed copy can get "rate limited" where your own computer doesn't. The app says which source didn't answer and shows the rest.
 
 [Open an issue](https://github.com/flashpoint-ai/spike-explainer/issues) with a source you'd like it to watch. If it catches something for you, star the repo so you can find it the next time a chart jumps.
 

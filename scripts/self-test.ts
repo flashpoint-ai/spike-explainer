@@ -59,6 +59,7 @@ const fakeFetch = (async (input: string | URL) => {
   }
   return Response.json(recorded[url.host] ?? {});
 }) as typeof fetch;
+process.env.GITHUB_TOKEN = "test";
 const live = await checkWatch({ ...SAMPLE_WATCH, github: "a/b" }, { live: true, now: NOW, fetchImpl: fakeFetch });
 const last = (s: string) => live.series.find((x) => x.source === s)?.points.at(-1)?.value;
 check(live.errors.length === 0, `live parsers ran without errors ${live.errors.map((e) => e.error).join("; ")}`);
@@ -67,6 +68,17 @@ check(last("hn") === 2, "Hacker News: counts stories per day");
 check(hnUrl?.searchParams.get("typoTolerance") === "false" && hnUrl.searchParams.get("restrictSearchableAttributes") === "title", "Hacker News: counts exact words in titles, not typos");
 check(last("wikipedia") === 1087, "Wikipedia: reads daily views");
 check(last("news") === 12, "GDELT: sums finer time steps into days");
+
+// GitHub shows star dates only to a repo's admins and collaborators.
+const onlyGithub = { topic: "x", audience: "y", github: "a/b", days: 21 };
+const starsAnswer = (r: () => Response) => (async (u: string | URL) => (String(u).includes("/stargazers") ? r() : Response.json({ stargazers_count: 4 }))) as typeof fetch;
+for (const [what, answer] of [["a refusal", () => new Response("", { status: 403 })], ["an empty list", () => Response.json([])]] as const) {
+  const g = await checkWatch(onlyGithub, { live: true, now: NOW, fetchImpl: starsAnswer(answer) });
+  check(!g.series.length && /can't see star dates/.test(g.errors[0]?.error ?? ""), `GitHub: ${what} is explained, not counted as zero stars`);
+}
+delete process.env.GITHUB_TOKEN;
+const noToken = await checkWatch(onlyGithub, { live: true, now: NOW, fetchImpl: fakeFetch });
+check(/add GITHUB_TOKEN/.test(noToken.errors[0]?.error ?? ""), "GitHub: without a token, says which key to add and where");
 
 const failing = (async () => new Response("slow down", { status: 429 })) as unknown as typeof fetch;
 const partial = await checkWatch({ ...SAMPLE_WATCH, github: undefined, news: undefined, wikipedia: undefined }, { live: true, now: NOW, fetchImpl: failing });

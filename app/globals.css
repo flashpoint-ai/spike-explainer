@@ -234,3 +234,8 @@ table.mini tr:last-child td { border-bottom: 0; }
 .steps { grid-template-columns: minmax(0, 1fr); }
 pre { overflow-wrap: anywhere; }
 .hint.star { margin: var(--s4) 0; }
+
+/* One source on its own gets a bigger chart. */
+.series-grid:has(> :only-child) {
+  grid-template-columns: minmax(0, 640px);
+}
